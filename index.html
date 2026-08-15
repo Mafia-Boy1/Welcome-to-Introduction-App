@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Welcome to Introduction App</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, "Noto Sans Bengali", sans-serif;
+            background: linear-gradient(135deg, #111827, #312e81, #7c2d92);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: min(92%, 500px);
+            text-align: center;
+        }
+
+        /* Welcome */
+
+        #welcomePage {
+            animation: fadeIn 1.2s ease;
+        }
+
+        .welcome-title {
+            font-size: clamp(30px, 8vw, 50px);
+            margin-bottom: 15px;
+            text-shadow: 0 5px 20px rgba(0,0,0,.5);
+        }
+
+        .wink {
+            font-size: 70px;
+            margin: 20px 0;
+            animation: bounce 1.5s infinite;
+        }
+
+        .start-btn,
+        .copy-btn {
+            border: none;
+            cursor: pointer;
+            border-radius: 15px;
+            padding: 14px 25px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .start-btn {
+            background: white;
+            color: #4c1d95;
+        }
+
+        /* Search page */
+
+        #searchPage {
+            display: none;
+        }
+
+        .card {
+            background: rgba(255,255,255,.12);
+            backdrop-filter: blur(15px);
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 15px 50px rgba(0,0,0,.35);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 30px;
+        }
+
+        .input-box {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid rgba(255,255,255,.4);
+            border-radius: 14px;
+            background: rgba(255,255,255,.95);
+            color: #111;
+            font-size: 18px;
+            text-align: center;
+            outline: none;
+        }
+
+        .hint {
+            margin-top: 12px;
+            opacity: .8;
+            font-size: 14px;
+        }
+
+        /* Result */
+
+        #resultBox {
+            display: none;
+            margin-top: 25px;
+            background: rgba(255,255,255,.95);
+            color: #111;
+            padding: 25px;
+            border-radius: 20px;
+            animation: resultIn .5s ease;
+        }
+
+        #resultName {
+            color: #6d28d9;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        #resultComment {
+            margin: 15px 0;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .copy-btn {
+            width: 100%;
+            background: #7c3aed;
+            color: white;
+        }
+
+        .copy-btn:hover {
+            background: #6d28d9;
+        }
+
+        #copyMessage {
+            margin-top: 12px;
+            color: #15803d;
+            font-weight: bold;
+            display: none;
+        }
+
+        .not-found {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        /* Floating hearts */
+
+        .heart {
+            position: fixed;
+            bottom: -30px;
+            pointer-events: none;
+            animation: floatUp linear forwards;
+        }
+
+        /* Animations */
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(.85);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        @keyframes resultIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes floatUp {
+            from {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateY(-110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- =========================
+         WELCOME PAGE
+    ========================== -->
+
+    <section id="welcomePage">
+
+        <h1 class="welcome-title">
+            Welcome to Introduction App
+        </h1>
+
+        <div class="wink">
+            😉
+        </div>
+
+        <button class="start-btn" onclick="startApp()">
+            Start ❤️
+        </button>
+
+    </section>
+
+
+    <!-- =========================
+         SEARCH PAGE
+    ========================== -->
+
+    <section id="searchPage">
+
+        <div class="card">
+
+            <h2>
+                🔎 নাম লিখুন
+            </h2>
+
+            <input
+                id="nameInput"
+                class="input-box"
+                type="text"
+                placeholder="নাম লিখে Enter চাপুন"
+                autocomplete="off"
+            >
+
+            <div class="hint">
+                নাম লেখার পর Enter চাপুন
+            </div>
+
+
+            <!-- RESULT -->
+
+            <div id="resultBox">
+
+                <div id="resultName"></div>
+
+                <div id="resultComment"></div>
+
+                <button
+                    class="copy-btn"
+                    onclick="copyResult()"
+                >
+                    📋 Copy Result
+                </button>
+
+                <div id="copyMessage">
+                    ✅ Result copied!
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- =========================
+     YOUR VOICE
+========================== -->
+
+<!--
+    আপনার দেওয়া voice.mp4 এখানে ব্যবহার করা হচ্ছে।
+    voice.mp4-কে একই folder-এ রাখবেন।
+-->
+
+<audio
+    id="welcomeVoice"
+    src="voice.mp4"
+    preload="auto">
+</audio>
+
+
+<!--
+    একই কণ্ঠে "আপনার Comment paste করুন"
+    শোনাতে চাইলে comment.mp4 নামে একটি
+    recording এই folder-এ রাখবেন।
+
+    আপাতত এটি না থাকলে JavaScript browser voice
+    ব্যবহার করার চেষ্টা করবে।
+-->
+
+<audio
+    id="commentVoice"
+    src="comment.mp4"
+    preload="auto">
+</audio>
+
+
+<script>
+
+/* =========================================
+   NAME + COMMENT DATABASE
+========================================= */
+
+const people = {
+
+    "মনির": "অনেক ভালো ছেলে",
+
+    "তৌহিদ": "অনেক ভালো ছেলে",
+
+    "তাহসিন": "অনেক ভালো ছেলে",
+
+    "মারিয়া": "অনেক ভালো মেয়ে"
+
+};
+
+
+/* =========================================
+   START APP
+========================================= */
+
+function startApp() {
+
+    const welcomePage =
+        document.getElementById("welcomePage");
+
+    const searchPage =
+        document.getElementById("searchPage");
+
+    const welcomeVoice =
+        document.getElementById("welcomeVoice");
+
+
+    /*
+       User button চাপার পর audio চালানো হচ্ছে।
+       এতে browser autoplay restriction-এর সমস্যা
+       অনেক কম হয়।
+    */
+
+    welcomeVoice.currentTime = 0;
+
+    welcomeVoice.play().catch(function() {
+
+        /*
+           যদি audio play না হয়,
+           browser speech ব্যবহার করার চেষ্টা।
+        */
+
+        speakText(
+            "Welcome to Introduction App"
+        );
+
+    });
+
+
+    welcomePage.style.display = "none";
+
+    searchPage.style.display = "block";
+
+    createHearts();
+
+
+    setTimeout(function() {
+
+        document
+            .getElementById("nameInput")
+            .focus();
+
+    }, 500);
+}
+
+
+/* =========================================
+   ENTER KEY
+========================================= */
+
+document
+    .getElementById("nameInput")
+    .addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+
+            searchName();
+
+        }
+
+    });
+
+
+/* =========================================
+   SEARCH NAME
+========================================= */
+
+function searchName() {
+
+    const input =
+        document
+        .getElementById("nameInput")
+        .value
+        .trim();
+
+    const resultBox =
+        document.getElementById("resultBox");
+
+    const resultName =
+        document.getElementById("resultName");
+
+    const resultComment =
+        document.getElementById("resultComment");
+
+    const copyMessage =
+        document.getElementById("copyMessage");
+
+
+    copyMessage.style.display = "none";
+
+
+    if (input === "") {
+
+        resultBox.style.display = "block";
+
+        resultName.innerHTML = "";
+
+        resultComment.innerHTML =
+            '<span class="not-found">দয়া করে একটি নাম লিখুন।</span>';
+
+        return;
+    }
+
+
+    /*
+       বাংলা নামের ক্ষেত্রে বড়/ছোট হাতের সমস্যা নেই,
+       তাই সরাসরি trim করে মিলানো হচ্ছে।
+    */
+
+    const matchedName =
+        Object.keys(people).find(function(name) {
+
+            return name === input;
+
+        });
+
+
+    if (matchedName) {
+
+        const comment =
+            people[matchedName];
+
+
+        resultBox.style.display = "block";
+
+        resultName.textContent =
+            matchedName;
+
+        resultComment.textContent =
+            "💬 " + comment;
+
+
+        /*
+           Comment দেখানোর পর voice
+        */
+
+        playCommentVoice(comment);
+
+    } else {
+
+        resultBox.style.display = "block";
+
+        resultName.textContent =
+            "❌ নাম পাওয়া যায়নি";
+
+        resultComment.innerHTML =
+            '<span class="not-found">এই নামটি তালিকায় নেই।</span>';
+
+    }
+
+}
+
+
+/* =========================================
+   COMMENT VOICE
+========================================= */
+
+function playCommentVoice(comment) {
+
+    const commentVoice =
+        document.getElementById("commentVoice");
+
+
+    /*
+       যদি comment.mp4 থাকে,
+       সেটি চালানোর চেষ্টা করা হবে।
+    */
+
+    commentVoice.currentTime = 0;
+
+    commentVoice.play().catch(function() {
+
+        /*
+           comment.mp4 না থাকলে browser voice।
+        */
+
+        speakText(
+            "আপনার Comment paste করুন"
+        );
+
+    });
+
+}
+
+
+/* =========================================
+   BROWSER VOICE FALLBACK
+========================================= */
+
+function speakText(text) {
+
+    if (!("speechSynthesis" in window)) {
+        return;
+    }
+
+
+    speechSynthesis.cancel();
+
+
+    const speech =
+        new SpeechSynthesisUtterance(text);
+
+
+    speech.lang = "bn-BD";
+
+    /*
+       একটু ধীর ও নিচু pitch,
+       যাতে voice বেশি serious শোনায়।
+    */
+
+    speech.rate = 0.82;
+
+    speech.pitch = 0.65;
+
+    speech.volume = 1;
+
+
+    speechSynthesis.speak(speech);
+
+}
+
+
+/* =========================================
+   COPY RESULT
+========================================= */
+
+async function copyResult() {
+
+    const name =
+        document
+        .getElementById("resultName")
+        .textContent;
+
+    const comment =
+        document
+        .getElementById("resultComment")
+        .textContent;
+
+
+    /*
+       WhatsApp, TikTok, Messenger,
+       Telegram ইত্যাদিতে Paste করার জন্য
+       plain text তৈরি হচ্ছে।
+    */
+
+    const result =
+        name + "\n" + comment;
+
+
+    try {
+
+        await navigator.clipboard.writeText(result);
+
+        showCopyMessage();
+
+    }
+
+    catch (error) {
+
+        /*
+           Clipboard API কাজ না করলে
+           fallback copy method।
+        */
+
+        fallbackCopy(result);
+
+    }
+
+}
+
+
+/* =========================================
+   FALLBACK COPY
+========================================= */
+
+function fallbackCopy(text) {
+
+    const textarea =
+        document.createElement("textarea");
+
+    textarea.value = text;
+
+    textarea.style.position = "fixed";
+
+    textarea.style.left = "-9999px";
+
+    document.body.appendChild(textarea);
+
+    textarea.select();
+
+    try {
+
+        document.execCommand("copy");
+
+        showCopyMessage();
+
+    }
+
+    catch (error) {
+
+        alert(
+            "Copy করা যায়নি। Result manually select করে copy করুন।"
+        );
+
+    }
+
+    document.body.removeChild(textarea);
+
+}
+
+
+/* =========================================
+   COPY MESSAGE
+========================================= */
+
+function showCopyMessage() {
+
+    const message =
+        document.getElementById("copyMessage");
+
+    message.style.display = "block";
+
+    setTimeout(function() {
+
+        message.style.display = "none";
+
+    }, 2500);
+
+}
+
+
+/* =========================================
+   FLOATING HEARTS
+========================================= */
+
+function createHearts() {
+
+    for (let i = 0; i < 20; i++) {
+
+        setTimeout(function() {
+
+            const heart =
+                document.createElement("div");
+
+            heart.className = "heart";
+
+            heart.textContent = "❤️";
+
+            heart.style.left =
+                Math.random() * 100 + "vw";
+
+            heart.style.fontSize =
+                (18 + Math.random() * 25) + "px";
+
+            heart.style.animationDuration =
+                (3 + Math.random() * 4) + "s";
+
+            document.body.appendChild(heart);
+
+
+            setTimeout(function() {
+
+                heart.remove();
+
+            }, 7000);
+
+        }, i * 120);
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
